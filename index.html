@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🏛️ Museum Arkeologi | Puzzle Artefak Nusantara</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    font-family: 'Poppins', 'Segoe UI', 'Quicksand', system-ui, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    background: linear-gradient(145deg, #f0f4f0 0%, #d9e2cc 100%);
+    position: relative;
+    color: #2c4a2e;
+}
+
+/* Background langit cerah dengan awan */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><path fill="%23ffffff" opacity="0.5" d="M180,140 Q210,110 250,125 Q280,100 320,115 Q350,95 390,110 Q420,90 460,108 Q490,95 520,112 L520,160 L180,160 Z"/><path fill="%23ffffff" opacity="0.4" d="M820,200 Q855,170 895,185 Q930,165 965,180 Q995,160 1025,175 L1025,230 L820,230 Z"/><circle cx="950" cy="100" r="45" fill="%23FFF9C4" opacity="0.7"/></svg>');
+    background-repeat: repeat-x;
+    background-position: top;
+    background-size: 600px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Efek sinar matahari */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 10%, rgba(255,245,180,0.3), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Kontainer utama */
+.container {
+    position: relative;
+    z-index: 2;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+/* JUDUL CERIA */
+h1 {
+    font-size: 2.3rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #4a7c59, #2d6a4f, #1b5e3f);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 2px 2px 12px rgba(100,140,80,0.3);
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    display: inline-block;
+    border-bottom: 4px solid #f4a261;
+    padding-bottom: 8px;
+}
+
+/* Panel info gaya museum */
+.info-panel {
+    background: rgba(255, 248, 235, 0.9);
+    backdrop-filter: blur(4px);
+    border-radius: 50px;
+    display: inline-flex;
+    gap: 40px;
+    padding: 8px 32px;
+    margin: 15px auto;
+    border: 1px solid #e9c46a;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08), inset 0 1px 2px white;
+    font-weight: bold;
+}
+
+#levelText {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #e76f51;
+    background: #fff0e0;
+    padding: 4px 16px;
+    border-radius: 40px;
+    display: inline-block;
+}
+
+#timer {
+    font-size: 1.9rem;
+    font-weight: 800;
+    font-family: 'Courier New', monospace;
+    color: #e9c46a;
+    background: #2d3e2b;
+    padding: 4px 18px;
+    border-radius: 50px;
+    display: inline-block;
+    text-shadow: none;
+    letter-spacing: 2px;
+}
+
+/* PAPAN PUZZLE - kayu natural */
+#board {
+    margin: 20px auto;
+    display: grid;
+    gap: 8px;
+    background: #f4e4bc;
+    padding: 16px;
+    border-radius: 32px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.15), inset 0 1px 4px rgba(255,245,200,0.8), 0 0 0 2px #c9a87b, 0 0 0 6px #e8d5b5;
+    transition: all 0.2s;
+}
+
+.tile {
+    background: #efdbc1;
+    border-radius: 16px;
+    border: 2px solid #fcf3da;
+    box-shadow: inset 0 0 0 2px #b5926a, 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.1s, background 0.1s;
+}
+
+.tile:active {
+    transform: scale(0.97);
+    background: #e6cfae;
+}
+
+/* Area kepingan puzzle - rak museum */
+#pieces {
+    margin: 25px auto 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    background: #faf0df;
+    border-radius: 48px;
+    padding: 20px 22px;
+    border: 2px dashed #e9c46a;
+    box-shadow: inset 0 0 0 4px #fff8e7, 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.piece {
+    cursor: grab;
+    background-size: cover;
+    border-radius: 20px;
+    box-shadow: 0 8px 14px -3px rgba(0,0,0,0.2), 0 0 0 3px #fff7e8, 0 0 0 5px #c2a15b;
+    transition: all 0.25s ease;
+    will-change: transform;
+}
+
+.piece:active {
+    cursor: grabbing;
+}
+
+.piece:hover {
+    transform: translateY(-8px) scale(1.03);
+    filter: brightness(1.05) saturate(1.08);
+    box-shadow: 0 16px 24px -6px rgba(0,0,0,0.25), 0 0 0 3px #fffaec, 0 0 0 6px #e0b87a;
+}
+
+/* TOMBOL CANTIK */
+button {
+    margin: 8px 10px;
+    padding: 12px 30px;
+    background: linear-gradient(145deg, #6b9e6b, #3d6b3a);
+    border: none;
+    color: #fff6e5;
+    font-weight: bold;
+    font-size: 1rem;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #264e24;
+    transition: 0.07s linear;
+    letter-spacing: 1px;
+    font-family: inherit;
+}
+
+button:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #264e24;
+}
+
+button:hover {
+    background: linear-gradient(145deg, #7fb07f, #548a50);
+    color: white;
+    transform: scale(1.02);
+}
+
+/* POPUP CERIA */
+#popup {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(100, 80, 50, 0.75);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup-content {
+    background: #fffef5;
+    max-width: 380px;
+    width: 85%;
+    padding: 20px 25px 35px;
+    border-radius: 48px 24px 48px 24px;
+    text-align: center;
+    box-shadow: 0 25px 45px rgba(0,0,0,0.3), 0 0 0 10px #ffe8c7, 0 0 0 14px #c6a15e;
+    animation: popupBounce 0.35s ease-out;
+    color: #3c2a1f;
+}
+
+.popup-content h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #b87c4a, #5d3a24);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    margin: 5px 0;
+}
+
+.popup-content img {
+    width: 100%;
+    border-radius: 32px;
+    border: 4px solid #f5d792;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    background: #ecd9b4;
+}
+
+.popup-content p {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    background: #fff1e0;
+    padding: 12px;
+    border-radius: 28px;
+    font-weight: 500;
+    color: #4a3724;
+}
+
+.popup-content button {
+    background: #e9b35f;
+    box-shadow: 0 5px 0 #a56f2e;
+    color: #2f2a1f;
+}
+
+@keyframes popupBounce {
+    0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* NOTIF SALAH - gemas */
+#wrongNotif {
+    position: fixed;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #f4a261;
+    background: linear-gradient(135deg, #f4a261, #e76f51);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 60px;
+    display: none;
+    z-index: 300;
+    font-weight: bold;
+    font-size: 1.2rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    border-left: 5px solid #fff0c0;
+    border-right: 5px solid #fff0c0;
+    white-space: nowrap;
+    animation: wobble 0.3s ease;
+}
+
+@keyframes wobble {
+    0%,100% { transform: translateX(-50%) translateX(0); }
+    25% { transform: translateX(-50%) translateX(8px); }
+    75% { transform: translateX(-50%) translateX(-8px); }
+}
+
+/* Efek selesai puzzle - confetti ringan */
+@keyframes completeFlash {
+    0% { box-shadow: 0 0 0 0 #ffd966; border-color: #ffd966; background: #f4e4bc; }
+    50% { box-shadow: 0 0 0 15px rgba(255, 200, 80, 0.4); border-color: #ffcd7e; background: #fff2da; }
+    100% { box-shadow: 0 0 0 0 #ffd966; border-color: #c9a87b; }
+}
+
+.complete-glow {
+    animation: completeFlash 0.8s ease-out;
+}
+
+/* Gaya piece yang sudah terpasang */
+.tile .piece {
+    cursor: default;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1), 0 0 0 2px #fff4e0;
+}
+
+.tile .piece:hover {
+    transform: none;
+    filter: brightness(1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1), 0 0 0 2px #fff4e0;
+}
+
+.deco-leaf {
+    position: fixed;
+    bottom: 12px;
+    left: 15px;
+    font-size: 0.7rem;
+    opacity: 0.6;
+    color: #6d8f5a;
+    z-index: 1;
+    font-style: italic;
+}
+
+@media (max-width: 550px) {
+    h1 { font-size: 1.6rem; }
+    .info-panel { gap: 15px; padding: 6px 18px; }
+    #timer { font-size: 1.4rem; padding: 2px 12px; }
+    .piece:hover { transform: translateY(-4px) scale(1.02); }
+    #wrongNotif { font-size: 0.9rem; white-space: nowrap; padding: 8px 18px; top: 20%;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🏛️  MUSEUM ARKEOLOGI  🏺</h1>
+
+    <div class="info-panel">
+        <span>📜 <span id="levelText">Level 1</span></span>
+        <span>⏱️ <span id="timer">0</span> detik</span>
+    </div>
+
+    <div id="board"></div>
+    <div id="pieces"></div>
+
+    <div style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
+        <button id="startBtn">🔍 MULAI EKSPLORASI</button>
+        <button id="nextBtn">✨ LEVEL BERIKUTNYA</button>
+    </div>
+</div>
+
+<div id="popup">
+    <div class="popup-content">
+        <h2 id="artifactName"></h2>
+        <img id="artifactImg" alt="Artefak Nusantara">
+        <p id="artifactDesc"></p>
+        <button id="closePopupBtn">🏷️ SIMPAN KE KOLEKSI</button>
+    </div>
+</div>
+
+<div id="wrongNotif">❌  UPS! BUKAN DI SINI TEMPATNYA  ❌</div>
+<div class="deco-leaf">🌿 Taman Arkeologi | Nusantara Heritage</div>
+
+<script>
+// ================= SISTEM GAME TIDAK BERUBAH =================
+let level = 1, rows, cols, size, currPiece = null, timeLeft = 0, timerInterval, gameStarted = false;
+
+const artefacts = {
+    1: { name: "Kapak Genggam", desc: "Kapak genggam dari zaman Paleolitikum. Alat serbaguna manusia purba untuk berburu dan mengolah makanan. Ditemukan di berbagai situs di Pulau Jawa.", img: "gambar1.jpg" },
+    2: { name: "Lukisan Cadas", desc: "Lukisan dinding gua prasejarah, berusia ribuan tahun. Menggambarkan cap tangan dan babi rusa, menjadi bukti seni tertua di dunia dari Sulawesi.", img: "gambar2.jpg" }
+};
+
+function getImage() { return artefacts[level].img; }
+
+function startGame() {
+    gameStarted = true;
+    const boardDiv = document.getElementById("board");
+    const piecesDiv = document.getElementById("pieces");
+    boardDiv.innerHTML = "";
+    piecesDiv.innerHTML = "";
+    document.getElementById("levelText").innerText = "Level " + level;
+
+    if (level === 1) { rows = 2; cols = 2; size = 280; timeLeft = 20; }
+    else { rows = 3; cols = 3; size = 360; timeLeft = 40; }
+
+    clearInterval(timerInterval);
+    startTimer();
+    boardDiv.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    boardDiv.style.width = size + "px";
+    let tileSize = size / cols;
+    let image = getImage();
+
+    // buat tile kosong
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            let tile = document.createElement("div");
+            tile.classList.add("tile");
+            tile.style.width = tileSize + "px";
+            tile.style.height = tileSize + "px";
+            tile.dataset.position = r + "-" + c;
+            tile.addEventListener("dragover", e => e.preventDefault());
+            tile.addEventListener("drop", drop);
+            boardDiv.appendChild(tile);
+        }
+    }
+
+    // kepingan puzzle diacak
+    let piecesIndices = [];
+    for (let i = 0; i < rows * cols; i++) piecesIndices.push(i);
+    piecesIndices.sort(() => Math.random() - 0.5);
+
+    piecesIndices.forEach(idx => {
+        let piece = document.createElement("div");
+        piece.classList.add("piece");
+        piece.draggable = true;
+        piece.style.width = tileSize + "px";
+        piece.style.height = tileSize + "px";
+        piece.style.backgroundImage = `url('${image}')`;
+        let r = Math.floor(idx / cols);
+        let c = idx % cols;
+        piece.style.backgroundSize = `${size}px ${size}px`;
+        piece.style.backgroundPosition = `-${c * tileSize}px -${r * tileSize}px`;
+        piece.dataset.correct = r + "-" + c;
+        piece.addEventListener("dragstart", (e) => {
+            currPiece = piece;
+            e.dataTransfer.setData("text/plain", "");
+            piece.style.opacity = "0.7";
+        });
+        piece.addEventListener("dragend", (e) => {
+            if(piece) piece.style.opacity = "";
+            currPiece = null;
+        });
+        piecesDiv.appendChild(piece);
+    });
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    const timerSpan = document.getElementById("timer");
+    timerSpan.innerText = timeLeft;
+    timerInterval = setInterval(() => {
+        if (!gameStarted) return;
+        timeLeft--;
+        timerSpan.innerText = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("⏰ Waktu habis! Ayo coba lagi, ekspedisi masih menanti!");
+            gameStarted = false;
+            startGame();
+        }
+    }, 1000);
+}
+
+function drop(e) {
+    e.preventDefault();
+    if (!gameStarted || !currPiece) return;
+    if (this.childElementCount > 0) return;
+
+    if (this.dataset.position === currPiece.dataset.correct) {
+        this.appendChild(currPiece);
+        currPiece.draggable = false;
+        currPiece.style.cursor = "default";
+        currPiece.style.opacity = "";
+        currPiece = null;
+        checkWin();
+    } else {
+        showWrongNotif();
+    }
+}
+
+function checkWin() {
+    let tiles = document.querySelectorAll(".tile");
+    let correctCount = 0;
+    tiles.forEach(tile => {
+        if (tile.firstChild && tile.firstChild.classList && tile.firstChild.classList.contains("piece")) {
+            if (tile.dataset.position === tile.firstChild.dataset.correct) correctCount++;
+        }
+    });
+    if (correctCount === rows * cols) {
+        clearInterval(timerInterval);
+        const boardEl = document.getElementById("board");
+        boardEl.classList.add("complete-glow");
+        setTimeout(() => boardEl.classList.remove("complete-glow"), 900);
+        setTimeout(() => showArtifact(), 200);
+    }
+}
+
+function showArtifact() {
+    let data = artefacts[level];
+    document.getElementById("artifactName").innerText = data.name;
+    document.getElementById("artifactDesc").innerText = data.desc;
+    const imgElem = document.getElementById("artifactImg");
+    imgElem.src = data.img;
+    imgElem.alt = data.name;
+    imgElem.onerror = function () {
+        this.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Kapak_genggam.jpg/400px-Kapak_genggam.jpg";
+        if (level === 2) this.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Hand_stencil_in_Pettakere_cave.jpg/400px-Hand_stencil_in_Pettakere_cave.jpg";
+    };
+    document.getElementById("popup").style.display = "flex";
+    gameStarted = false;
+}
+
+function closePopup() {
+    document.getElementById("popup").style.display = "none";
+    if (level === 1) {
+        nextLevel();
+    } else if (level === 2) {
+        level++;
+        if (level > 2) {
+            alert("🎉 SELAMAT! Anda telah menyelesaikan semua koleksi museum! Kembali ke level 1 untuk bermain lagi.");
+            level = 1;
+        }
+        startGame();
+    } else {
+        startGame();
+    }
+}
+
+function nextLevel() {
+    level++;
+    if (level > 2) {
+        alert("🎉 Semua level selesai! Memulai petualangan baru dari Level 1.");
+        level = 1;
+    }
+    startGame();
+}
+
+function showWrongNotif() {
+    const notif = document.getElementById("wrongNotif");
+    notif.style.display = "block";
+    setTimeout(() => { notif.style.display = "none"; }, 800);
+}
+
+// ============= INITIALISASI =============
+document.addEventListener("DOMContentLoaded", () => {
+    const startBtn = document.getElementById("startBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const closePopupBtn = document.getElementById("closePopupBtn");
+
+    const newStart = startBtn.cloneNode(true);
+    startBtn.parentNode.replaceChild(newStart, startBtn);
+    const newNext = nextBtn.cloneNode(true);
+    nextBtn.parentNode.replaceChild(newNext, nextBtn);
+    if (closePopupBtn) {
+        const newClose = closePopupBtn.cloneNode(true);
+        closePopupBtn.parentNode.replaceChild(newClose, closePopupBtn);
+        document.getElementById("closePopupBtn").addEventListener("click", closePopup);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+        if (timerInterval) clearInterval(timerInterval);
+        level = 1;
+        gameStarted = false;
+        startGame();
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+        if (timerInterval) clearInterval(timerInterval);
+        nextLevel();
+    });
+
+    gameStarted = false;
+    document.getElementById("board").innerHTML = "";
+    document.getElementById("pieces").innerHTML = "";
+    document.getElementById("levelText").innerText = "Level 1";
+    document.getElementById("timer").innerText = "0";
+});
+
+window.nextLevel = nextLevel;
+window.startGame = startGame;
+window.closePopup = closePopup;
+window.drop = drop;
+
+// Mencegah drag piece yang sudah diletakkan
+document.body.addEventListener("dragstart", (e) => {
+    if (e.target.classList && e.target.classList.contains("piece") && e.target.parentElement && e.target.parentElement.classList.contains("tile")) {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+</body>
+</html>
